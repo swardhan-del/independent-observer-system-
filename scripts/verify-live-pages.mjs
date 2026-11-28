@@ -34,11 +34,9 @@ function verifyHtml(html, path) {
 async function verify() {
   const build = JSON.parse(await fetchText("build-info.json"));
   assert.equal(build.commitSha, expectedSha, "Fallback is not serving the deployed commit");
-  const [robots, sitemap, home, topics, ...hubs] = await Promise.all(
-    ["robots.txt", "sitemap.xml", "", "topics/", ...fields.map((field) => `topics/${field}/`)].map(
-      fetchText,
-    ),
-  );
+  const paths = ["robots.txt", "sitemap.xml", "", "topics/"];
+  paths.push(...fields.map((field) => `topics/${field}/`));
+  const [robots, sitemap, home, topics, ...hubs] = await Promise.all(paths.map(fetchText));
   assert.match(robots, /^Disallow: \/$/m);
   assert.ok(robots.includes(`Sitemap: ${canonical}sitemap.xml`));
   const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
@@ -54,7 +52,8 @@ async function verify() {
     assert.ok(hubs[index].includes(`id="${field}-catalogue"`));
     assert.ok(topics.includes(`href="/independent-observer-system-/${path}#${field}-catalogue"`));
   }
-  console.log(`Live Pages fallback verified: ${expectedSha}, 24 cells, six hubs, noindex, canonical sitemap.`);
+  console.log(`Live Pages fallback verified: ${expectedSha}`);
+  console.log("24 cells, six hubs, noindex, canonical sitemap.");
 }
 
 for (let attempt = 1; attempt <= 6; attempt += 1) {
