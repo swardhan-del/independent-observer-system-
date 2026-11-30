@@ -1,4 +1,7 @@
 {
+  "git": {
+    "deploymentEnabled": { "codex/phase-ii-audience-20261130": false }
+  },
   "cleanUrls": true,
   "trailingSlash": true,
   "redirects": [

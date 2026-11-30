@@ -60,7 +60,7 @@ export const membershipTiers: MembershipTierCopy[] = [
   {
     tier: "supporting_member",
     name: "Supporting member",
-    price: "$5/month (planned)",
+    price: "$2–3/month (planned; payments inactive)",
     benefits: [
       { label: "Everything in Free reader", implemented: true },
       { label: "Supports continued independent research", implemented: false },

@@ -193,7 +193,11 @@ checklist rather than insert placeholder code that looks functional.
 card data in this codebase):
 
 1. Create a Stripe account (owner decision) and a single recurring price
-   for "Supporting Member," ~$5/month.
+   for "Supporting Member," $2–3/month, with optional annual pricing to be approved.
+   The 30 November 2026 Phase II plan supersedes the earlier $5 planning figure.
+   Keep the existing Substack list free: its current USD paid minimum is $5/month,
+   so $2–3 requires a separately authorized payment path. See
+   `growth/phase-ii-2026-11-30/OPERATING_PLAN.md` for costs and activation gates.
 2. Add these Vercel environment variables (owner must supply the actual
    values -- this repository never invents or hardcodes them):
    - `STRIPE_SECRET_KEY`
