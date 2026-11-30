@@ -29,6 +29,7 @@ const keywords = [
   description={summaryDescription(entry)}
   currentPath={currentPath}
   articleMetadata={{
+    schemaType: entry.status === "Author working paper" ? "ScholarlyArticle" : "Article",
     title: displayTitle(entry),
     author: entry.author ?? "Independent Observer",
     publicationDate: entry.publicationDate,

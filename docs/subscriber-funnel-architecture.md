@@ -193,7 +193,10 @@ checklist rather than insert placeholder code that looks functional.
 card data in this codebase):
 
 1. Create a Stripe account (owner decision) and a single recurring price
-   for "Supporting Member," ~$5/month.
+   for "Supporting Member," $2–3/month, with optional annual pricing to be approved.
+   Prioritize traction through free readership and the existing free newsletter.
+   Prepare supporting membership separately without activating payments. See
+   `growth/phase-ii-2026-11-30/OPERATING_PLAN.md` for costs and activation gates.
 2. Add these Vercel environment variables (owner must supply the actual
    values -- this repository never invents or hardcodes them):
    - `STRIPE_SECRET_KEY`

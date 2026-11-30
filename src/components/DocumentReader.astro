@@ -599,7 +599,7 @@ const volumeRecord = entry.volume
     const citation = reader.dataset.readerCitation ?? "";
     const title = reader.dataset.readerTitle ?? "Independent Observer";
     const id = reader.dataset.readerId ?? title;
-    initArticleTracking(id, "document");
+    initArticleTracking(id, "document", reader);
     recordLastArticle(id, title, window.location.pathname);
     const progress = document.querySelector<HTMLElement>("[data-reader-progress] span");
     const sections = [...reader.querySelectorAll<HTMLElement>("[data-reader-section]")];

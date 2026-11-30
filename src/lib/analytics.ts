@@ -71,7 +71,20 @@ function currentTransport(): AnalyticsTransport {
 }
 
 export function track(name: FunnelEventName, properties: FunnelEventProperties = {}): void {
-  currentTransport()(name, properties);
+  currentTransport()(name, sanitizeFunnelProperties(properties));
+}
+
+/** Runtime allowlist as well as types: future transports cannot receive arbitrary text. */
+export function sanitizeFunnelProperties(properties: FunnelEventProperties): FunnelEventProperties {
+  const safe: FunnelEventProperties = {};
+  for (const key of ["articleId", "source"] as const) {
+    const value = properties[key];
+    if (typeof value === "string" && /^[a-z0-9][a-z0-9-]{0,127}$/i.test(value)) safe[key] = value;
+  }
+  if (["document", "manuscript", "research"].includes(String(properties.articleType))) {
+    safe.articleType = properties.articleType;
+  }
+  return safe;
 }
 
 /**
@@ -80,14 +93,26 @@ export function track(name: FunnelEventName, properties: FunnelEventProperties =
  * call on any article-shaped page (research article or manuscript reader);
  * does nothing if `window`/`document` are unavailable (build time).
  */
-export function initArticleTracking(articleId: string, articleType: "document" | "manuscript") {
+export function initArticleTracking(
+  articleId: string,
+  articleType: "document" | "manuscript" | "research",
+  article?: HTMLElement,
+) {
   if (typeof window === "undefined") return;
   track("article_view", { articleId, articleType });
   let firedHalf = false;
   let firedComplete = false;
   const onScroll = () => {
+    // Article-end visibility is a scroll proxy, never proof of comprehension.
+    // Exclude the global footer and navigation when an article element is supplied.
+    const bounds = article?.getBoundingClientRect();
     const max = document.documentElement.scrollHeight - window.innerHeight;
-    const percent = max > 0 ? (window.scrollY / max) * 100 : 100;
+    const percent =
+      bounds && bounds.height > 0
+        ? ((window.innerHeight - bounds.top) / bounds.height) * 100
+        : max > 0
+          ? (window.scrollY / max) * 100
+          : 100;
     if (!firedHalf && percent >= 50) {
       firedHalf = true;
       track("article_50_percent", { articleId, articleType });

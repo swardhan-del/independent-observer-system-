@@ -31,8 +31,19 @@ jobs:
         run: npm ci
       - name: Build reviewed route contract
         run: SITE_URL=https://independentobserver.org BASE_PATH=/ npm run build
+      - name: Generate existing discovery and action report
+        run: npm run seo:report
       - name: Crawl production contract
         env:
           SITE_URL: https://independentobserver.org
           EXPECTED_COMMIT_SHA: ${{ github.sha }}
         run: npm run verify:production
+      - name: Preserve public crawl evidence
+        if: always() && hashFiles('seo-reports/*.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: public-production-audit
+          path: |
+            seo-reports/production.json
+            seo-reports/latest.json
+          retention-days: 30

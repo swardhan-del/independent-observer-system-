@@ -15,7 +15,7 @@ function run({ blocked = false, noindex = false, wrongCanonical = false } = {}) 
     mkdirSync(dir, { recursive: true });
     writeFileSync(
       join(dir, "index.html"),
-      `<html><head><title>Page ${path}</title><meta name="description" content="Useful summary"><link rel="canonical" href="${wrongCanonical ? "https://example.org" : origin}${path}"><meta property="og:title" content="Page"><meta property="og:image" content="${origin}/og-cover.jpg"><script type="application/ld+json">{}</script>${noindex ? '<meta name="robots" content="noindex,follow">' : ""}</head><body>Summary</body></html>`,
+      `<html><head><title>Page ${path}</title><meta name="description" content="Useful summary ${path}"><meta name="viewport" content="width=device-width"><link rel="canonical" href="${wrongCanonical ? "https://example.org" : origin}${path}"><meta property="og:title" content="Page"><meta property="og:description" content="Useful summary"><meta property="og:url" content="${origin}${path}"><meta property="og:type" content="website"><meta property="og:image" content="${origin}/og-cover.jpg"><meta property="og:image:alt" content="Publication"><script type="application/ld+json">{"@type":"WebPage"}</script>${noindex ? '<meta name="robots" content="noindex,follow">' : ""}</head><body><main><h1>Summary</h1><p>${"A source-backed explanation available without scripts. ".repeat(3)}</p></main></body></html>`,
     );
   }
   writeFileSync(
@@ -48,6 +48,14 @@ describe("production discovery report", () => {
     const { code, report } = run();
     expect(code).toBe(0);
     expect(report.growthPlan.objective).toBe(plan.objective);
+    expect(report.audience.framework.businessTargets.activePayingMembers).toBe(5000);
+    expect(report.audience.framework.businessTargets.status).toBe("objectives-not-forecasts");
+    for (const days of [7, 28, 90]) {
+      expect(report.audience.windows[days].status).toBe("unavailable");
+      expect(
+        Object.values(report.audience.windows[days].current).every((value) => value === null),
+      ).toBe(true);
+    }
     expect(report.warnings).toContain(
       "Release feed has no entries; do not treat draft previews as released papers",
     );
