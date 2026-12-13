@@ -307,6 +307,24 @@ describe("built website", () => {
     expect(html).not.toContain("/Independent Observer desktop/");
   });
 
+  it("connects the workforce reader brief to the released article and free newsletter", () => {
+    const headline = "AI Is Making Workers More Productive. But Who Gets Richer?";
+    const home = readOutput("index.html");
+    const article = readOutput("research/the-last-human-workforce/index.html");
+    const joinPage = readOutput("join/index.html");
+
+    expect(home).toContain(headline);
+    for (const html of [article, joinPage]) {
+      expect(html).toContain("5,172 customer-support agents");
+      expect(html).toContain("approximately 30%");
+      expect(html).toContain("one customer-support setting");
+    }
+    expect(joinPage).toContain(headline);
+    expect(joinPage).toContain(sitePathForTest("/research/the-last-human-workforce/"));
+    expect(joinPage).toContain(sitePathForTest("/research/the-last-human-workforce/#source-2"));
+    expect(joinPage).toContain("Subscribe free to The Observer Brief on Substack");
+  });
+
   it("keeps public library context visible without requiring a disclosure control", () => {
     const html = readOutput("library/index.html");
 
