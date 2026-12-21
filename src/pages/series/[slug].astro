@@ -1,5 +1,6 @@
 ---
 import { volumeDescriptions } from "../../data/reader-presentation";
+import { visibleResearchProjects } from "../../data/research-projects";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import EditorialDetail from "../../components/EditorialDetail.astro";
 import { seriesItems } from "../../data/series";
@@ -123,6 +124,22 @@ const volumeHeroClass =
     <Fragment slot="after-hero">
       <VolumeNavigation volume={item.volume} />
       <CuratedResearchShelf volume={item.volume} />
+      {
+        visibleResearchProjects()
+          .filter((project) => project.volume === item.volume)
+          .map((project) => (
+            <section class="container" aria-label="Research synopsis">
+              <>
+                <h2>
+                  <a href={sitePath(project.route)}>{project.title}</a>
+                </h2>
+                <p>
+                  Explore technology, education and changing opportunities for human connection.
+                </p>
+              </>
+            </section>
+          ))
+      }
     </Fragment>
   </EditorialDetail>
   {isVolumeOne && <VolumeOneSourceMap />}

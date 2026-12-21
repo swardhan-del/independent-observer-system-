@@ -15,3 +15,6 @@ test-results/
 playwright-report/
 
 seo-reports/
+
+# Local-only research drafts and review output
+.private/

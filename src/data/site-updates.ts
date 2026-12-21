@@ -1,4 +1,19 @@
+import { researchProjectReleases } from "./research-project-releases";
+import { researchProjects } from "./research-projects";
 export const siteUpdates = [
+  ...researchProjectReleases.map((release) => ({
+    id: `research-project:${release.projectId}`,
+    date: release.edition.date,
+    title: release.edition.title,
+    changes: [
+      {
+        what: "A source-linked working-paper synopsis is available.",
+        why: release.edition.description,
+        route: researchProjects.find((project) => project.id === release.projectId)!.route,
+        label: "Read the research synopsis",
+      },
+    ],
+  })),
   {
     id: "reading-copies-and-volume-navigation-2026-11-13",
     date: "2026-11-13",

@@ -1,3 +1,4 @@
+import { visibleResearchProjects, researchProjectRelease } from "./research-projects";
 import { researchReadingCopies } from "./research-reading-copies";
 import { manuscripts, manuscriptPath } from "../../plugins/library-content/manuscripts";
 import { taxonomyEntries } from "../../plugins/library-content/taxonomy";
@@ -48,6 +49,21 @@ const topicsForCategory = (category: string) => {
 };
 
 export const searchItems: SearchEntry[] = [
+  ...visibleResearchProjects().map((project) => ({
+    id: `research-project:${project.id}`,
+    title: project.title,
+    description:
+      researchProjectRelease(project.id)?.edition.description ?? "Private local synopsis review",
+    category: "Technology and social connection",
+    status: researchProjectRelease(project.id)
+      ? "Working-paper synopsis"
+      : "Private editorial review",
+    type: "Research" as const,
+    topics: [...project.topics],
+    volume: project.volume,
+    format: "Research synopsis",
+    href: sitePath(project.route),
+  })),
   {
     id: "collection:ai-work-and-infrastructure",
     title: aiReadingCollection.title,

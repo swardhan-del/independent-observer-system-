@@ -1,3 +1,4 @@
+import { visibleResearchProjects, researchProjectRelease } from "./research-projects";
 import { documentaryItems, researchItems, videoItems } from "./content";
 import { seriesItems } from "./series";
 import { paperDocuments } from "./papers";
@@ -24,6 +25,19 @@ export type TopicHub = {
 };
 
 const allItems = [
+  ...visibleResearchProjects().map((project) => ({
+    id: project.id,
+    title: project.title,
+    category: "Technology and social connection",
+    description:
+      researchProjectRelease(project.id)?.edition.description ?? "Private local synopsis review",
+    status: researchProjectRelease(project.id)
+      ? "Working-paper synopsis"
+      : "Private editorial review",
+    href: sitePath(project.route),
+    type: "Research synopsis",
+    volume: project.volume,
+  })),
   ...researchItems.map((item) => ({
     ...item,
     id: slugify(item.title),
@@ -149,7 +163,10 @@ export const topicHubs: TopicHub[] = [
   },
 ].map((topic) => ({
   ...topic,
-  related: topicMatches[topic.slug].flatMap((title) =>
-    allItems.filter((item) => item.title === title),
-  ),
+  related: [
+    ...topicMatches[topic.slug].flatMap((title) => allItems.filter((item) => item.title === title)),
+    ...visibleResearchProjects()
+      .filter((project) => project.topics.some((name) => name.toLowerCase() === topic.slug))
+      .flatMap((project) => allItems.filter((item) => item.id === project.id)),
+  ],
 }));
