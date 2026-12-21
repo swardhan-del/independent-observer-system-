@@ -3,7 +3,18 @@ export type ResearchEdition = {
   description: string;
   author: string;
   date: string;
-  sections: { id: string; heading: string; paragraphs: string[] }[];
+  reviewNote?: string;
+  sections: { id: string; heading: string; paragraphs: string[]; sourceIds?: string[] }[];
+  charts?: {
+    id: string;
+    afterSection: string;
+    title: string;
+    caption: string;
+    unit: string;
+    maximum: number;
+    values: { label: string; value: number }[];
+    sourceIds: string[];
+  }[];
   references: { id: string; citation: string; url: string }[];
 };
 

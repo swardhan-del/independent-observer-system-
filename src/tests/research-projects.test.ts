@@ -87,3 +87,50 @@ describe("private research workflow", () => {
     ).toThrow(/outside/);
   });
 });
+
+it("binds chart values, units and sources to the approved synopsis edition", () => {
+  const release: ResearchProjectRelease = {
+    projectId: "fixture",
+    approval: {
+      reviewedBy: "Fixture reviewer",
+      approvedAt: "2026-12-22",
+      decisionRecord: "Test only",
+      scope: "public-synopsis",
+      editionSha256: "",
+    },
+    edition: {
+      title: "Fixture",
+      description: "Fixture",
+      author: "Fixture",
+      date: "2026-12-22",
+      sections: [
+        { id: "evidence", heading: "Evidence", paragraphs: ["Fixture"], sourceIds: ["source"] },
+      ],
+      references: [{ id: "source", citation: "Fixture", url: "https://example.org/" }],
+      charts: [
+        {
+          id: "chart",
+          afterSection: "evidence",
+          title: "Fixture",
+          caption: "Point estimate",
+          unit: "percent",
+          maximum: 100,
+          values: [{ label: "Group", value: 20 }],
+          sourceIds: ["source"],
+        },
+      ],
+    },
+  };
+  const bind = () => {
+    release.approval.editionSha256 = editionSha256(release.edition);
+  };
+  bind();
+  expect(validateResearchRelease(release)).toBe(release);
+  release.edition.charts![0].values[0].value = 101;
+  bind();
+  expect(() => validateResearchRelease(release)).toThrow(/chart/);
+  release.edition.charts![0].values[0].value = 20;
+  release.edition.charts![0].sourceIds = ["missing"];
+  bind();
+  expect(() => validateResearchRelease(release)).toThrow(/chart/);
+});

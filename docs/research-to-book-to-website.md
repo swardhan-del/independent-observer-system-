@@ -53,3 +53,31 @@ Run the repository's build, unit, publication, editorial, canonical, GSC, previe
 ## Reruns and rollback
 
 Update the same project and canonical route. Increment manuscript/book revisions after checking the archive; preserve earlier editions. Match source hashes and compare content rather than creating duplicate papers for format variants. Amend the same draft PR when continuing an unreleased project. Removing a new release record and rebuilding withdraws its synopsis/discovery without deleting private files; coordinate any public withdrawal and redirects with editorial review. Preserve the last known-good production deployment before release.
+
+## Psychiatric and psychological research extensions
+
+Treat a new idea as an extension of the existing project unless a content audit supports a
+separate contribution. Reconcile concurrently prepared manuscripts and branches before
+assigning revision numbers; pin the actual source bytes and remap conflicting citation IDs.
+Retain earlier editions and existing chapter identities. Document changed sections and
+prove preservation outside them.
+
+For mental-health questions, separate symptoms and diagnoses; incidence, prevalence and
+recorded diagnosis; objective isolation and subjective loneliness; association and causal
+identification. Examine reverse causality, diagnostic practice, healthcare access,
+socioeconomic pressures, age and period effects. Evaluate depression, anxiety, ADHD,
+schizophrenia and psychosis separately. Do not equate neural plasticity, behavioural
+adjustment, institutional adaptation and biological evolution. Include protective effects,
+contradictory studies, corrections and preprint versions.
+
+A proposed framework must have observable variables, alternatives and falsification tests.
+Conditional 2050 scenarios have no invented probabilities or projected psychiatric rates.
+Numerical charts require a source, unit, observation period, data table and visible limits;
+conceptual arrows must not look like estimated effects. The synopsis schema supports
+source-linked sections and responsive charts; both belong to the content-bound approval.
+
+The `reviewNote` must accurately state any outstanding specialist review. Record the
+qualified reviewer's identity, relevant expertise, date, exact artifact digest, conclusions
+and limitations privately before describing interpretations as expert validated. An author
+release is distinct from specialist review and from an SSRN or ResearchGate submission.
+No reviewer, decision, external acceptance or indexing result may be inferred or fabricated.

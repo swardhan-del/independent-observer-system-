@@ -40,6 +40,7 @@ const released = !!researchProjectRelease(project.id);
         }
       </p>
     </header>
+    {edition.reviewNote && <p class="status">{edition.reviewNote}</p>}
     <nav aria-label="On this page">
       <ul>
         {
@@ -59,6 +60,96 @@ const released = !!researchProjectRelease(project.id);
             {section.paragraphs.map((paragraph) => (
               <p>{paragraph}</p>
             ))}
+            {section.sourceIds && (
+              <p>
+                Sources:{" "}
+                {section.sourceIds.map((id) => (
+                  <>
+                    <a href={`#${id}`}>
+                      {edition.references
+                        .find((source) => source.id === id)
+                        ?.citation.split(".")[0] ?? id}
+                    </a>{" "}
+                  </>
+                ))}
+              </p>
+            )}
+            {(edition.charts ?? [])
+              .filter((chart) => chart.afterSection === section.id)
+              .map((chart) => (
+                <figure id={chart.id}>
+                  <svg
+                    viewBox={`0 0 540 ${chart.values.length * 45 + 55}`}
+                    role="img"
+                    aria-labelledby={`${chart.id}-title ${chart.id}-description`}
+                  >
+                    <title id={`${chart.id}-title`}>{chart.title}</title>
+                    <desc id={`${chart.id}-description`}>
+                      {chart.values
+                        .map((row) => `${row.label}: ${row.value} ${chart.unit}`)
+                        .join("; ")}
+                      . Full values appear in the accompanying table.
+                    </desc>
+                    <line
+                      x1="110"
+                      y1="10"
+                      x2="110"
+                      y2={chart.values.length * 45 + 5}
+                      stroke="currentColor"
+                    />
+                    {chart.values.map((row, i) => (
+                      <>
+                        <text x="98" y={35 + i * 45} text-anchor="end">
+                          {row.label}
+                        </text>
+                        <rect
+                          x="110"
+                          y={12 + i * 45}
+                          width={(row.value / chart.maximum) * 330}
+                          height="30"
+                          fill="#315d70"
+                        />
+                        <text x={119 + (row.value / chart.maximum) * 330} y={35 + i * 45}>
+                          {row.value}
+                          {chart.unit === "percent" ? "%" : ""}
+                        </text>
+                      </>
+                    ))}
+                    <text x="110" y={chart.values.length * 45 + 35} text-anchor="middle">
+                      0
+                    </text>
+                    <text x="275" y={chart.values.length * 45 + 35} text-anchor="middle">
+                      {chart.maximum / 2}
+                    </text>
+                    <text x="440" y={chart.values.length * 45 + 35} text-anchor="middle">
+                      {chart.maximum}
+                    </text>
+                  </svg>
+                  <figcaption>
+                    {chart.title}. {chart.caption}{" "}
+                    {chart.sourceIds.map((id) => (
+                      <a href={`#${id}`}>Source</a>
+                    ))}
+                  </figcaption>
+                  <table>
+                    <caption>{chart.title}: data</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Group</th>
+                        <th scope="col">{chart.unit}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {chart.values.map((row) => (
+                        <tr>
+                          <th scope="row">{row.label}</th>
+                          <td>{row.value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </figure>
+              ))}
           </section>
         ))
       }
@@ -122,5 +213,33 @@ const released = !!researchProjectRelease(project.id);
   .autonomous-research a:focus-visible {
     outline: 3px solid currentColor;
     outline-offset: 4px;
+  }
+  figure {
+    margin-inline: 0;
+    margin-block: 2rem;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  svg text {
+    fill: currentColor;
+    font-size: 17px;
+  }
+  figcaption {
+    line-height: 1.6;
+    font-size: 0.95rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-block: 1rem;
+  }
+  th,
+  td {
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
   }
 </style>

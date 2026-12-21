@@ -34,6 +34,35 @@ export function validateResearchRelease(release: ResearchProjectRelease) {
     if (new URL(reference.url).protocol !== "https:")
       throw new Error("Research references must use HTTPS");
   }
+  const referenceIds = new Set(release.edition.references.map((reference) => reference.id));
+  const sectionIds = new Set(release.edition.sections.map((section) => section.id));
+  const chartIds = new Set<string>();
+  for (const section of release.edition.sections) {
+    if (section.sourceIds?.some((id) => !referenceIds.has(id)))
+      throw new Error("Unresolved section reference");
+  }
+  for (const chart of release.edition.charts ?? []) {
+    if (
+      !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(chart.id) ||
+      chartIds.has(chart.id) ||
+      sectionIds.has(chart.id) ||
+      !sectionIds.has(chart.afterSection) ||
+      !Number.isFinite(chart.maximum) ||
+      chart.maximum <= 0 ||
+      !chart.values.length ||
+      chart.values.some(
+        (row) =>
+          !row.label.trim() ||
+          !Number.isFinite(row.value) ||
+          row.value < 0 ||
+          row.value > chart.maximum,
+      ) ||
+      !chart.sourceIds.length ||
+      chart.sourceIds.some((id) => !referenceIds.has(id))
+    )
+      throw new Error("Invalid or unreferenced research chart");
+    chartIds.add(chart.id);
+  }
   return release;
 }
 
