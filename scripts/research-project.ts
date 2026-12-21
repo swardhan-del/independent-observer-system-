@@ -1,5 +1,5 @@
 import { mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
-import { resolve, join, relative, isAbsolute, dirname } from "node:path";
+import { resolve, join, relative, isAbsolute, dirname, sep } from "node:path";
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { researchProjects } from "../src/data/research-projects";
@@ -31,7 +31,7 @@ export function initResearchProject(id: string, directory: string) {
   const root = resolve(directory);
   const repo = resolve(import.meta.dirname, "..");
   const rel = relative(repo, root);
-  if (!rel.startsWith("..") && !isAbsolute(rel))
+  if (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel))
     throw new Error("Research workspace must be outside the public Git repository");
   const file = join(root, "research-project.json");
   if (existsSync(file)) {

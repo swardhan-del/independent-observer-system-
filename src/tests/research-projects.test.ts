@@ -82,5 +82,8 @@ describe("private research workflow", () => {
   it("rejects an unregistered proposal and public-repository workspace", () => {
     expect(() => initResearchProject("not-registered", tmpdir())).toThrow(/Register/);
     expect(() => initResearchProject("the-autonomous-society", process.cwd())).toThrow(/outside/);
+    expect(() =>
+      initResearchProject("the-autonomous-society", join(process.cwd(), "..private-review")),
+    ).toThrow(/outside/);
   });
 });
