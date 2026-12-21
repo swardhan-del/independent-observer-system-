@@ -1,3 +1,4 @@
+import { visibleResearchProjects, researchProjectRelease } from "./research-projects";
 import { manuscripts, manuscriptPath } from "../../plugins/library-content/manuscripts";
 import { documentaryItems, researchItems, videoItems } from "./content";
 import { publicDocumentItems } from "./documents";
@@ -223,6 +224,15 @@ const sectionRoutes: CanonicalRouteRecord[] = [
 ];
 
 const contentRoutes: CanonicalRouteRecord[] = [
+  ...visibleResearchProjects().map((project) => ({
+    route: project.route,
+    title: project.title,
+    type: "research" as const,
+    source: "research-projects",
+    familyId: project.familyId,
+    indexable: !!researchProjectRelease(project.id),
+    lastModified: researchProjectRelease(project.id)?.edition.date ?? project.proposedDate,
+  })),
   ...researchPreviews.map((entry) => ({
     route: entry.href,
     title: entry.title,

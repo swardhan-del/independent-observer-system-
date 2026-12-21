@@ -59,3 +59,7 @@ owner-approved source manifest → validation → sanitized generated data → p
 The source-level audit manifest is local-only and gitignored. The repository registry intentionally
 contains no absolute source paths, private identifiers, credentials, raw evidence, or reviewer
 correspondence.
+
+## The Autonomous Society proposal (22 December 2026)
+
+Stable family `IO-FAMILY-THE-AUTONOMOUS-SOCIETY`; reserved route `/research/the-autonomous-society/`. Standalone research, Volume IV integration and an exact public-synopsis candidate are prepared privately. The proposal is not an approved paper or synopsis release. The release registry remains empty; normal and Vercel builds omit this route and its discovery entries. Use [the research/book/website workflow](research-to-book-to-website.md) for private local review and subsequent item approval. Preserve Disconnected Hearts' historical Volume VI label alongside its current Volume IV catalogue relationship.

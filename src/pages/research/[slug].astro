@@ -8,6 +8,9 @@ import { sitePath } from "../../lib/paths";
 import GreenPublicationArticle from "../../components/GreenPublicationArticle.astro";
 import { previewGreenPublications } from "../../data/green-publications";
 
+import { visibleResearchProjects } from "../../data/research-projects";
+import ResearchProjectArticle from "../../components/ResearchProjectArticle.astro";
+
 export function getStaticPaths() {
   const concepts = researchItems.map((item) => ({
     params: { slug: slugify(item.title) },
@@ -17,10 +20,17 @@ export function getStaticPaths() {
     params: { slug: publication.slug },
     props: { publication },
   }));
-  return [...concepts, ...green];
+  return [
+    ...concepts,
+    ...green,
+    ...visibleResearchProjects().map((project) => ({
+      params: { slug: project.id },
+      props: { project },
+    })),
+  ];
 }
 
-const { item, publication } = Astro.props;
+const { item, publication, project } = Astro.props;
 const currentPath = item ? `/research/${slugify(item.title)}/` : "/research/";
 const featuredDocuments = item?.volume
   ? paperDocuments.filter((entry) => entry.volume === item?.volume)
@@ -32,7 +42,9 @@ const statusNote =
 ---
 
 {
-  publication ? (
+  project ? (
+    <ResearchProjectArticle project={project} />
+  ) : publication ? (
     <GreenPublicationArticle publication={publication} />
   ) : (
     <BaseLayout title={item.title} description={item.description} currentPath={currentPath}>

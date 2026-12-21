@@ -1,3 +1,4 @@
+import { visibleResearchProjects, researchProjectRelease } from "./research-projects";
 import { familyIdForKey } from "./family-registry";
 
 export type ArchivePaper = {
@@ -55,6 +56,14 @@ const paper = (
  * separate public records.
  */
 export const archivePapers: ArchivePaper[] = [
+  ...visibleResearchProjects().map((entry) =>
+    paper(
+      entry.id,
+      entry.title,
+      researchProjectRelease(entry.id) ? "Working-paper synopsis" : "Private editorial review",
+      entry.route,
+    ),
+  ),
   paper(
     "manifesto-and-destiny",
     "Independent Observer: Manifesto and Destiny",
@@ -943,7 +952,14 @@ export const archiveNavigation: ArchiveNavigationVolume[] = [
         id: "research-projects",
         title: "Research projects",
         description: "Research-to-narrative work is separated from research-paper records.",
-        subfolders: [{ id: "genelock", title: "GeneLock project", papers: project("genelock") }],
+        subfolders: [
+          { id: "genelock", title: "GeneLock project", papers: project("genelock") },
+          ...visibleResearchProjects().map((entry) => ({
+            id: entry.id,
+            title: entry.title,
+            papers: project(entry.id),
+          })),
+        ],
       },
     ],
   },

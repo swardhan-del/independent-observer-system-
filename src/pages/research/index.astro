@@ -1,4 +1,6 @@
 ---
+import { visibleResearchProjects } from "../../data/research-projects";
+import { sitePath } from "../../lib/paths";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHero from "../../components/PageHero.astro";
 import ResearchCatalogue from "../../components/ResearchCatalogue.astro";
@@ -15,6 +17,18 @@ import ResearchCatalogue from "../../components/ResearchCatalogue.astro";
     description="Essays, concepts, and current work: explore the research behind the four volumes. Browse working-paper summaries and concepts in development; each entry explains what you can read now."
   />
   <ResearchCatalogue />
+  {
+    visibleResearchProjects().map((project) => (
+      <section class="section shell">
+        <>
+          <h2>
+            <a href={sitePath(project.route)}>{project.title}</a>
+          </h2>
+          <p>Research synopsis on technology, education and human connection.</p>
+        </>
+      </section>
+    ))
+  }
   <section class="section section-rule">
     <div class="shell page-grid">
       <aside class="page-aside">Editorial method</aside>

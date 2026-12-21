@@ -1,0 +1,126 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { researchProjectRelease, type ResearchProject } from "../data/research-projects";
+import { researchEditionFor } from "../lib/server/research-editions";
+import { sitePath } from "../lib/paths";
+
+type Props = { project: ResearchProject };
+const { project } = Astro.props;
+const edition = researchEditionFor(project.id);
+const released = !!researchProjectRelease(project.id);
+---
+
+<BaseLayout
+  title={edition.title}
+  description={edition.description}
+  currentPath={project.route}
+  noindex={!released}
+  ogType="article"
+  articleMetadata={{
+    schemaType: "Article",
+    author: edition.author,
+    publicationDate: released ? edition.date : undefined,
+    dateModified: edition.date,
+    status: released ? "Working-paper research synopsis" : "Private local editorial review",
+    keywords: [...project.topics],
+  }}
+>
+  <div class="autonomous-research">
+    <header>
+      <p class="eyebrow">Volume IV · Research synopsis</p>
+      <h1>{project.title}</h1>
+      <p class="subtitle">{edition.title}</p>
+      <p>{edition.description}</p>
+      <p>{edition.author} · <time datetime={edition.date}>{edition.date}</time></p>
+      <p class="status">
+        {
+          released
+            ? "Working-paper synopsis. Independent peer review and platform acceptance are not implied."
+            : "Private local review. Awaiting approval of this exact synopsis; no public manuscript download."
+        }
+      </p>
+    </header>
+    <nav aria-label="On this page">
+      <ul>
+        {
+          edition.sections.map((section) => (
+            <li>
+              <a href={`#${section.id}`}>{section.heading}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <article aria-label="Research synopsis">
+      {
+        edition.sections.map((section) => (
+          <section id={section.id}>
+            <h2>{section.heading}</h2>
+            {section.paragraphs.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </section>
+        ))
+      }
+      <section id="references">
+        <h2>Sources and evidence limits</h2><ol>
+          {
+            edition.references.map((reference) => (
+              <li id={reference.id}>
+                <a href={reference.url}>{reference.citation}</a>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+    </article>
+    <aside aria-label="Related research">
+      <h2>Continue reading</h2><ul>
+        {
+          project.related.map((entry) => (
+            <li>
+              <a href={sitePath(entry.href)}>{entry.title}</a>
+            </li>
+          ))
+        }
+      </ul><a href={sitePath("/series/the-last-human-workforce/")}>Explore Volume IV</a>
+    </aside>
+  </div>
+</BaseLayout>
+<style>
+  .autonomous-research {
+    max-width: 76ch;
+    margin: 0 auto;
+    padding: 3rem 1.25rem 5rem;
+    overflow-wrap: anywhere;
+  }
+  .autonomous-research h1 {
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    line-height: 1.1;
+  }
+  .autonomous-research h2 {
+    margin-top: 2rem;
+    line-height: 1.3;
+  }
+  .autonomous-research p,
+  .autonomous-research li {
+    line-height: 1.8;
+  }
+  .subtitle {
+    font-size: 1.2rem;
+  }
+  .status {
+    border-left: 3px solid currentColor;
+    padding-left: 1rem;
+  }
+  .autonomous-research nav {
+    margin-block: 2rem;
+  }
+  .autonomous-research section {
+    scroll-margin-top: 7rem;
+  }
+  .autonomous-research a:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 4px;
+  }
+</style>
