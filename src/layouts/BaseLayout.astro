@@ -106,9 +106,25 @@ const breadcrumbItems =
         },
       ];
 const publicationDateIso = citationDate(articleMetadata?.publicationDate);
+const currentVolumeFourBook =
+  currentPath === "/series/the-last-human-workforce/"
+    ? seriesItems.find((item) => item.volume === "Volume IV")
+    : undefined;
 const structuredData = JSON.stringify({
   "@context": "https://schema.org",
   "@graph": [
+    ...(currentVolumeFourBook
+      ? [
+          {
+            "@type": "Book",
+            "@id": `${canonicalUrl}#book`,
+            name: currentVolumeFourBook.title,
+            url: canonicalUrl,
+            author: { "@id": `${websiteUrl}#author` },
+            creativeWorkStatus: currentVolumeFourBook.status,
+          },
+        ]
+      : []),
     {
       "@type": "Person",
       "@id": `${websiteUrl}#author`,
