@@ -41,6 +41,7 @@ describe("workflow publication safety", () => {
     expect(deploy).toMatch(/pages:\s*write/);
     expect(deploy).toMatch(/id-token:\s*write/);
     expect(deploy).toMatch(/actions\/deploy-pages@/);
+    expect(deploy).toContain("node scripts/verify-live-pages.mjs");
   });
 
   it("keeps Dropbox synchronization scoped to an approved feed and review PR", () => {
