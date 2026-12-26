@@ -80,3 +80,6 @@ jobs:
       - name: Fail if Pages deployment did not succeed
         if: steps.deployment.outcome == 'failure' && steps.deployment_retry.outcome == 'failure' && steps.deployment_retry_2.outcome == 'failure'
         run: exit 1
+
+      - name: Verify deployed fallback over HTTPS
+        run: node scripts/verify-live-pages.mjs

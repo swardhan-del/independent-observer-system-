@@ -387,17 +387,12 @@ export const canonicalRouteRegistry = [
   })),
 ].map((record) => ({
   ...record,
-  lastModified: [
-    "/start/",
-    "/latest/",
-    "/whats-new/",
-    "/library/",
-    "/topics/technology/",
-    "/topics/economics/",
-    "/topics/science/",
-  ].includes(record.route)
-    ? aiReadingCollection.reviewedDate
-    : record.lastModified,
+  lastModified:
+    record.source === "topics"
+      ? "2026-11-26" // All seven topic pages changed in the PR #103 production release.
+      : ["/start/", "/latest/", "/whats-new/", "/library/"].includes(record.route)
+        ? aiReadingCollection.reviewedDate
+        : record.lastModified,
 })) as CanonicalRouteRecord[];
 
 assertUniqueRoutes(canonicalRouteRegistry);

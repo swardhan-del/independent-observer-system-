@@ -13,20 +13,24 @@ describe("publication release safety", () => {
     ).toBe(true);
   });
 
-  it("dates revised discovery pages without redating untouched topics", () => {
+  it("dates the seven revised topic pages without redating unrelated routes", () => {
     expect(canonicalRouteFor("/")?.lastModified).toBe("2026-11-20");
     expect(canonicalRouteFor("/join/")?.lastModified).toBe("2026-11-20");
-    for (const route of [
-      "/start/",
-      "/latest/",
-      "/whats-new/",
-      "/topics/technology/",
-      "/topics/economics/",
-      "/topics/science/",
-    ]) {
+    for (const route of ["/start/", "/latest/", "/whats-new/", "/library/"]) {
       expect(canonicalRouteFor(route)?.lastModified).toBe("2026-10-09");
     }
-    expect(canonicalRouteFor("/topics/history/")?.lastModified).toBe("2026-09-19");
+    for (const route of [
+      "/topics/",
+      "/topics/history/",
+      "/topics/politics/",
+      "/topics/economics/",
+      "/topics/law/",
+      "/topics/science/",
+      "/topics/technology/",
+    ]) {
+      expect(canonicalRouteFor(route)?.lastModified).toBe("2026-11-26");
+    }
+    expect(canonicalRouteFor("/governance/")?.lastModified).toBe("2026-09-19");
   });
   it("releases only the five reviewed editions and keeps two candidates pending", () => {
     expect(researchReleaseQueue).toHaveLength(7);
