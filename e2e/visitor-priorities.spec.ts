@@ -135,7 +135,23 @@ test("join foregrounds free signup and labels the sample honestly", async ({ pag
   expect(signupBox).not.toBeNull();
   expect(signupBox!.y + signupBox!.height).toBeLessThan(844);
   await expect(page.getByText("An illustrative reading selection", { exact: false })).toBeVisible();
-  await expect(page.locator(".sample-brief-list li")).toHaveCount(3);
+  const sample = page.getByRole("article", {
+    name: "AI Is Making Workers More Productive. But Who Gets Richer?",
+  });
+  await expect(sample).toBeVisible();
+  await expect(
+    sample.getByRole("link", { name: "Read: The Last Human Workforce →", exact: true }),
+  ).toHaveAttribute("href", "/research/the-last-human-workforce/");
+  await expect(
+    sample.getByRole("link", { name: "Source: Brynjolfsson, Li and Raymond (2025), Generative AI at Work" }),
+  ).toHaveAttribute("href", "/research/the-last-human-workforce/#source-2");
+  const related = sample.locator(".sample-brief-list li");
+  await expect(related).toHaveCount(2);
+  await expect(related.locator('a[href="/research/the-server-as-a-furnace/"]')).toHaveCount(1);
+  await expect(related.locator('a[href="/research/factories-return-but-do-the-jobs/"]')).toHaveCount(1);
+  await expect(
+    sample.getByRole("link", { name: "Subscribe free to The Observer Brief on Substack ↗" }),
+  ).toHaveAttribute("href", "https://independentobserver.substack.com/subscribe?simple=true");
 });
 
 test("feature links reach canonical articles with source-linked introductions", async ({

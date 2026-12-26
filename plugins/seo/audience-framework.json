@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-11-30",
+  "timezone": "Europe/Budapest",
+  "windowsDays": [7, 28, 90],
+  "comparison": "Compare each complete window with the immediately preceding equal window after provider reporting delay. Preserve native provider timezone; flag mismatches.",
+  "businessTargets": {
+    "status": "objectives-not-forecasts",
+    "cumulativeUniqueVisitors": 500000,
+    "returningReaders": 100000,
+    "confirmedFreeSubscribers": 50000,
+    "activePayingMembers": 5000,
+    "monthlyPriceUsd": [2, 3],
+    "grossMrrUsd": [10000, 15000]
+  },
+  "metrics": {
+    "googleImpressions": {
+      "source": "Search Console",
+      "definition": "Web search impressions for the verified property and settled window"
+    },
+    "googleClicks": {
+      "source": "Search Console",
+      "definition": "Web search clicks; not unique visitors"
+    },
+    "googleCtr": {
+      "source": "Search Console",
+      "definition": "Clicks / impressions; undefined when impressions are zero"
+    },
+    "averagePosition": {
+      "source": "Search Console",
+      "definition": "Provider average for the same search scope; do not average daily averages"
+    },
+    "indexedPages": {
+      "source": "Search Console",
+      "definition": "Page indexing report snapshot with report date; not sitemap count"
+    },
+    "totalUsers": {
+      "source": "GA4",
+      "definition": "GA4 Total users under consent and reporting identity; not Active users or a census of people"
+    },
+    "activeUsers": { "source": "GA4", "definition": "GA4 Active users for the window" },
+    "newUsers": { "source": "GA4", "definition": "GA4 New users for the window" },
+    "returningUsers": {
+      "source": "GA4",
+      "definition": "GA4 Returning users; not sessions; can overlap New users within a window"
+    },
+    "sessions": { "source": "GA4", "definition": "Sessions for the same property and window" },
+    "organicSessions": {
+      "source": "GA4",
+      "definition": "Sessions with Session default channel group Organic Search"
+    },
+    "referralSessions": {
+      "source": "GA4",
+      "definition": "Sessions with Session default channel group Referral; separate social channels"
+    },
+    "articleViews": {
+      "source": "GA4",
+      "definition": "article_view events on released canonical articles; repeated views are possible"
+    },
+    "articleEndVisible": {
+      "source": "GA4",
+      "definition": "article_complete events; article end visible at 95 percent is a scroll proxy, not comprehension"
+    },
+    "relatedArticleClicks": {
+      "source": "GA4",
+      "definition": "related_article_click events; not destination reads"
+    },
+    "newsletterStarts": {
+      "source": "GA4",
+      "definition": "email_signup_started outbound clicks; not confirmed subscriptions"
+    },
+    "freeSubscribers": {
+      "source": "Newsletter platform",
+      "definition": "Active confirmed free email subscribers at period end; exclude unsubscribed, unconfirmed and paid"
+    },
+    "newConfirmedFreeSubscribers": {
+      "source": "Newsletter platform",
+      "definition": "New confirmed free email subscriptions in the window; separate imports and upgrades"
+    },
+    "newsletterUnsubscribes": {
+      "source": "Newsletter platform",
+      "definition": "Effective email unsubscribes in the window; not payment cancellations"
+    },
+    "activePayingMembers": {
+      "source": "Payment platform",
+      "definition": "Unique paying memberships with paid-through entitlement at period end; exclude trials, gifts without payment, unpaid and duplicates"
+    },
+    "newPayingMembers": {
+      "source": "Payment platform",
+      "definition": "First successfully paid memberships in the window; deduplicate provider events"
+    },
+    "lostPayingMembers": {
+      "source": "Payment platform",
+      "definition": "Memberships whose paid entitlement ended in the window; cancellation requests reported separately"
+    },
+    "grossMrrUsd": {
+      "source": "Payment platform",
+      "definition": "Monthly recurring revenue after recurring discounts, excluding tax and one-time sales; annual recurring amount / 12; record FX policy"
+    },
+    "subscriberChurn": {
+      "source": "Payment platform",
+      "definition": "Paid members lost / active paying members at window start; undefined for zero starting members"
+    },
+    "acquisitionCostUsd": {
+      "source": "Owner cost ledger",
+      "definition": "Attributable acquisition spend and allocated editorial labour recorded separately"
+    },
+    "paidCacUsd": {
+      "source": "Payment platform and owner cost ledger",
+      "definition": "Matched acquisition cost / first-time paid acquisitions in the same cohort; undefined at zero acquisitions"
+    }
+  },
+  "privacy": "Aggregate-only exports remain outside Git, Dropbox source archives, public build and CI artifacts. No email, customer IDs, raw queries, IPs or consent logs in this framework.",
+  "cumulativeVisitors": "Use one GA4 Total users query over the full stated baseline-to-date interval with consistent reporting identity. Never sum weekly or monthly uniques; consent loss and devices prevent a true people census. Do not add Search Console clicks or platform followers.",
+  "reuse": "Use docs/media-brand/templates/weekly-report.md and the existing private scorecard/distribution desk in PR 101; do not create another dashboard or scheduling service."
+}

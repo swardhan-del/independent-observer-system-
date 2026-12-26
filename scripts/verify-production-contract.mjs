@@ -1,4 +1,6 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { inspectPage, duplicateMetadata, mapLimit } from "../plugins/seo/page-audit.mjs";
 const siteUrl = new URL(process.env.SITE_URL ?? "https://independentobserver.org");
 // Compare live discovery with the reviewed build, not a historical route count.
 const expectedUrls = [
@@ -11,12 +13,16 @@ if (!expectedUrls.length)
 const expectedRouteCount = expectedUrls.length;
 const failures = [];
 const pages = new Map();
+const pageEvidence = [],
+  linkEvidence = [],
+  warnings = [];
+const requestCache = new Map();
 
 if (siteUrl.pathname !== "/" || siteUrl.search || siteUrl.hash) {
   throw new Error("SITE_URL must contain only an origin.");
 }
 
-async function fetchText(url, options = {}) {
+async function requestText(url, options = {}) {
   try {
     const response = await fetch(url, {
       redirect: "manual",
@@ -29,6 +35,12 @@ async function fetchText(url, options = {}) {
     failures.push(`${url}: request failed (${error.message})`);
     return { response: null, text: "" };
   }
+}
+
+function fetchText(url) {
+  const key = String(url);
+  if (!requestCache.has(key)) requestCache.set(key, requestText(key));
+  return requestCache.get(key);
 }
 
 function tags(html, tagName) {
@@ -68,14 +80,14 @@ if (!uniqueSitemapUrls.every((url) => new URL(url).origin === siteUrl.origin)) {
   failures.push("sitemap: every location must use SITE_URL origin");
 }
 
-for (const url of uniqueSitemapUrls) {
+await mapLimit(uniqueSitemapUrls, async (url) => {
   const result = await fetchText(url);
   pages.set(url, result);
   if (!result.response || result.response.status !== 200) {
     failures.push(
       `${pageLabel(url)}: expected 200, received ${result.response?.status ?? "no response"}`,
     );
-    continue;
+    return;
   }
   const contentType = result.response.headers.get("content-type") ?? "";
   if (!contentType.includes("text/html"))
@@ -102,7 +114,13 @@ for (const url of uniqueSitemapUrls) {
       failures.push(`${pageLabel(url)}: invalid JSON-LD (${error.message})`);
     }
   }
-}
+  const evidence = inspectPage(url, result.text, result.response.headers);
+  pageEvidence.push({ status: result.response.status, ...evidence });
+  failures.push(...evidence.errors.map((message) => `${pageLabel(url)}: ${message}`));
+  warnings.push(...evidence.warnings.map((message) => `${pageLabel(url)}: ${message}`));
+});
+pageEvidence.sort((a, b) => a.url.localeCompare(b.url));
+warnings.push(...duplicateMetadata(pageEvidence));
 
 const internalUrls = new Set();
 for (const result of pages.values()) {
@@ -111,17 +129,57 @@ for (const result of pages.values()) {
     if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:"))
       continue;
     const target = new URL(href, siteUrl);
+    target.hash = "";
+    if (target.origin === siteUrl.origin) internalUrls.add(target.href);
+  }
+  const imageUrls = tags(result.text, "img").map((tag) => attributes(tag).src);
+  imageUrls.push(
+    ...tags(result.text, "meta")
+      .map(attributes)
+      .filter((meta) => meta.property === "og:image")
+      .map((meta) => meta.content),
+  );
+  for (const src of imageUrls.filter(Boolean)) {
+    const target = new URL(src, siteUrl);
     if (target.origin === siteUrl.origin) internalUrls.add(target.href);
   }
 }
-for (const url of internalUrls) {
+await mapLimit([...internalUrls], async (url) => {
   const result = await fetchText(url);
   if (!result.response || ![200, 301, 302, 307, 308].includes(result.response.status)) {
     failures.push(
       `internal link ${new URL(url).pathname}: received ${result.response?.status ?? "no response"}`,
     );
   }
-}
+  const chain = [];
+  let current = url,
+    next = result;
+  while (next.response && [301, 302, 307, 308].includes(next.response.status) && chain.length < 5) {
+    const location = next.response.headers.get("location");
+    if (!location) {
+      failures.push(`internal redirect lacks Location: ${current}`);
+      break;
+    }
+    const target = new URL(location, current);
+    chain.push({ url: current, status: next.response.status, target: target.href });
+    if (target.origin !== siteUrl.origin) {
+      failures.push(`internal redirect leaves canonical origin: ${current}`);
+      break;
+    }
+    current = target.href;
+    next = await fetchText(current);
+  }
+  if (chain.length && next.response?.status !== 200)
+    failures.push(`internal redirect does not resolve to 200: ${url}`);
+  if (chain.length > 1) warnings.push(`Redirect chain (${chain.length} hops): ${url}`);
+  linkEvidence.push({
+    url,
+    status: result.response?.status ?? null,
+    finalStatus: next.response?.status ?? null,
+    redirects: chain,
+  });
+});
+linkEvidence.sort((a, b) => a.url.localeCompare(b.url));
 
 for (const [path, expectedStatus] of [
   ["/index.html", [301, 308]],
@@ -227,3 +285,31 @@ if (failures.length > 0) {
     `Production contract passed: ${uniqueSitemapUrls.length} sitemap routes, ${internalUrls.size} internal links, redirects, security.txt, build-info, and 404 verified.`,
   );
 }
+
+const reportPath = resolve(process.env.PRODUCTION_REPORT_PATH ?? "seo-reports/production.json");
+const publicBuild = resolve("dist");
+if (reportPath === publicBuild || reportPath.startsWith(publicBuild + "/"))
+  throw new Error("Keep audit reports outside the public build");
+mkdirSync(dirname(reportPath), { recursive: true });
+writeFileSync(
+  reportPath,
+  JSON.stringify(
+    {
+      generatedAt: new Date().toISOString(),
+      origin: siteUrl.origin,
+      expectedCommit: process.env.EXPECTED_COMMIT_SHA ?? null,
+      sitemapUrl: sitemapUrl.href,
+      sitemapUrls: uniqueSitemapUrls,
+      pages: pageEvidence,
+      internalLinks: linkEvidence,
+      failures,
+      warnings,
+      googleIndexation: "NOT VERIFIED: HTTP crawlability is not Google indexing",
+      coreWebVitals:
+        "NOT VERIFIED: obtain CrUX or Search Console field data; byte budgets are not CWV",
+    },
+    null,
+    2,
+  ) + "\n",
+);
+console.log(`Public production audit saved: ${reportPath}; ${warnings.length} warnings`);

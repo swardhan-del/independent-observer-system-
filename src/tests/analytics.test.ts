@@ -1,8 +1,36 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
-import { track, initArticleTracking, type FunnelEventName } from "../lib/analytics";
+import {
+  track,
+  initArticleTracking,
+  sanitizeFunnelProperties,
+  type FunnelEventName,
+} from "../lib/analytics";
 
 describe("analytics adapter", () => {
   const originalWindow = globalThis.window;
+  it("drops emails, URL queries, identifiers and unreviewed free text at runtime", () => {
+    expect(
+      sanitizeFunnelProperties({
+        articleId: "the-last-human-workforce",
+        articleType: "research",
+        source: "join-page",
+        email: "reader@example.org",
+        customerId: "cus_123",
+        query: "private search",
+        path: "/?email=reader@example.org",
+      }),
+    ).toEqual({
+      articleId: "the-last-human-workforce",
+      articleType: "research",
+      source: "join-page",
+    });
+    expect(
+      sanitizeFunnelProperties({
+        articleId: "reader@example.org",
+        source: "/?email=reader@example.org",
+      }),
+    ).toEqual({});
+  });
 
   afterEach(() => {
     if (originalWindow === undefined) {
@@ -103,5 +131,30 @@ describe("analytics adapter", () => {
     ).length;
     expect(halfCount).toBe(1);
     expect(completeCount).toBe(1);
+  });
+
+  it("uses the article boundary rather than a long page footer for the completion proxy", () => {
+    const events: string[] = [];
+    let scroll: (() => void) | undefined;
+    let top = 0;
+    vi.stubGlobal("window", {
+      location: { hostname: "localhost" },
+      innerHeight: 800,
+      scrollY: 100,
+      addEventListener: (_name: string, handler: () => void) => {
+        scroll = handler;
+      },
+      removeEventListener: vi.fn(),
+    });
+    vi.stubGlobal("document", { documentElement: { scrollHeight: 10000 } });
+    vi.spyOn(console, "debug").mockImplementation((label: string) => events.push(label));
+    const article = { getBoundingClientRect: () => ({ top, height: 1000 }) } as HTMLElement;
+    initArticleTracking("the-last-human-workforce", "research", article);
+    scroll?.();
+    expect(events).toContain("[analytics:dev] article_50_percent");
+    expect(events).not.toContain("[analytics:dev] article_complete");
+    top = -200;
+    scroll?.();
+    expect(events).toContain("[analytics:dev] article_complete");
   });
 });

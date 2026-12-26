@@ -2,10 +2,14 @@ import { readFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { inspectPage } from "./page-audit.mjs";
 
 const dist = resolve(process.env.SEO_DIST_DIR || "dist");
 const origin = new URL(process.env.SEO_SITE_URL || "https://independentobserver.org");
 const plan = JSON.parse(readFileSync(new URL("./growth-plan.json", import.meta.url), "utf8"));
+const framework = JSON.parse(
+  readFileSync(new URL("./audience-framework.json", import.meta.url), "utf8"),
+);
 const output = resolve(process.env.SEO_REPORT_PATH || "seo-reports/latest.json");
 if (output === dist || output.startsWith(dist + "/"))
   throw new Error("Keep operational reports outside the public build");
@@ -43,7 +47,10 @@ const pages = urls.map((address) => {
   if (noindex) failures.push("Sitemap page is noindex in the production build: " + address);
   if (titles.has(title)) warnings.push("Duplicate title: " + address + " and " + titles.get(title));
   titles.set(title, address);
-  return { url: address, title, indexableInBuild: !noindex };
+  const evidence = inspectPage(address, html);
+  failures.push(...evidence.errors.map((message) => `${url.pathname}: ${message}`));
+  warnings.push(...evidence.warnings.map((message) => `${url.pathname}: ${message}`));
+  return { url: address, title, indexableInBuild: !noindex, metadata: evidence };
 });
 const robots = readFileSync(join(dist, "robots.txt"), "utf8");
 if (/^Disallow:\s*\/\s*$/m.test(robots)) failures.push("Production robots blocks all crawling");
@@ -68,6 +75,22 @@ const report = {
   failures,
   warnings,
   growthPlan: plan,
+  audience: {
+    framework,
+    // This public technical CI artifact NEVER imports private business statistics.
+    baselineStatus: "NOT VERIFIED: owner dashboard access and consent-based GA4 activation pending",
+    windows: Object.fromEntries(
+      framework.windowsDays.map((days) => [
+        days,
+        {
+          current: Object.fromEntries(Object.keys(framework.metrics).map((key) => [key, null])),
+          prior: Object.fromEntries(Object.keys(framework.metrics).map((key) => [key, null])),
+          provenance: null,
+          status: "unavailable",
+        },
+      ]),
+    ),
+  },
   googleStatus:
     "Crawl eligibility checked locally. Google submission, indexing and traffic are not established by this report.",
 };

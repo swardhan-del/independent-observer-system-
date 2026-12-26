@@ -1,5 +1,5 @@
 {
-  "reviewedAt": "2026-10-21",
+  "reviewedAt": "2026-11-30",
   "objective": "Help readers find a useful answer, follow the project and discover canonical public pages in search.",
   "priorityPaths": [
     "/",
@@ -12,8 +12,8 @@
   "nextActions": [
     {
       "id": "search-baseline",
-      "status": "verified-prior-release-monitoring",
-      "action": "Prior release evidence records Google ownership verification, sitemap submission and homepage indexing. Use the existing weekly audit to record impressions, clicks and priority URL indexing when accessible. Do not infer traffic growth from technical checks."
+      "status": "owner-domain-setup-pending",
+      "action": "30 November official Chrome session lacks Domain-property access; owner requested domain verification. Preserve historical URL-prefix evidence and homepage tag. Obtain genuine Google TXT challenge, verify at Vercel DNS, reuse/submit canonical sitemap and record actual Google outcomes. No paid intermediary."
     },
     {
       "id": "reader-discovery",
@@ -27,8 +27,8 @@
     },
     {
       "id": "distribution",
-      "status": "planned",
-      "action": "Prepare a short question-led summary and one verified figure for each completed explanation. Link back to its canonical page. External posts require authorization to send."
+      "status": "implemented-in-open-pr-101",
+      "action": "Reuse the existing approval-gated distribution desk in PR #101. Preserve failed source-review holds, exact-content approval and private storage. Do not create another runner or publish automatically."
     },
     {
       "id": "social-preview-cards",
@@ -37,13 +37,19 @@
     },
     {
       "id": "measurement",
-      "status": "needs-access",
-      "action": "Inspect existing analytics before adding tracking. Distinguish follow clicks from subscriptions and podcast playback from page views."
+      "status": "needs-account-and-consent",
+      "action": "Production analytics remains a no-op. Reconcile GA4 property/stream and privacy/consent before activation. Reuse audience-framework.json and the existing weekly template for sourced 7/28/90-day comparisons; null is unavailable, not zero."
     },
     {
       "id": "scholarly-clarity",
       "status": "implemented",
       "action": "Completed: one sourced definitions explanation at the existing Who Deported More URL, shared availability and review clarity, and explained related readings. Release verification is maintained in the dated Website Feed audit. Remaining: individual evidence expansions for entanglement-primer, disconnected-hearts and wardhan-tax-doctrine; supported author disclosures; measured search outcomes."
+    },
+    {
+      "id": "phase-ii-revenue",
+      "status": "prepared-not-active",
+      "action": "Review the 90-day and 12-month plan. Keep free newsletter acquisition; Substack USD monthly minimum is $5, so $2\u20133 supporting membership needs a separate authorized hosted-payment path. No payments activated."
     }
-  ]
+  ],
+  "phaseIIPlan": "docs/growth/phase-ii-2026-11-30/README.md"
 }

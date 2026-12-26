@@ -28,15 +28,26 @@ const related = publication.relatedPublicationIds
 const schema = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "Article",
+  "@id": new URL(`${publicSitePath(currentPath)}#article`, Astro.site ?? Astro.url.origin).href,
   headline: publication.title,
   description: publication.standfirst,
   articleSection: publication.editorialType ?? "Analysis",
   author: {
     "@type": "Person",
+    "@id": new URL(`${publicSitePath("/")}#author`, Astro.site ?? Astro.url.origin).href,
     name: publication.author,
     url: new URL(publicSitePath("/about/"), Astro.site ?? Astro.url.origin).href,
   },
-  publisher: { "@type": "Organization", name: "Independent Observer" },
+  publisher: {
+    "@id": new URL(`${publicSitePath("/")}#organization`, Astro.site ?? Astro.url.origin).href,
+  },
+  mainEntityOfPage: {
+    "@id": new URL(`${publicSitePath(currentPath)}#webpage`, Astro.site ?? Astro.url.origin).href,
+  },
+  image: {
+    "@id": new URL(`${publicSitePath(currentPath)}#primaryimage`, Astro.site ?? Astro.url.origin)
+      .href,
+  },
   citation: publication.sourceNotes.map((source) => source.href),
   inLanguage: "en",
   ...(publication.productionReleased ? { datePublished: publication.publicationDate } : {}),
@@ -59,6 +70,7 @@ const schema = JSON.stringify({
   <article
     class="section section-white research-article"
     data-candidate-id={publication.candidateId}
+    data-research-reader={publication.productionReleased ? publication.slug : undefined}
   >
     <div class="shell article-shell">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -248,7 +260,9 @@ const schema = JSON.stringify({
               <ul>
                 {related.map((item) => (
                   <li>
-                    <a href={sitePath(`/research/${item.slug}/`)}>{item.title}</a>
+                    <a href={sitePath(`/research/${item.slug}/`)} data-research-related={item.slug}>
+                      {item.title}
+                    </a>
                     <span>
                       {item.productionReleased ? "Published article" : "Research preview"} ·{" "}
                       {item.volume}
@@ -273,6 +287,19 @@ const schema = JSON.stringify({
     </div>
   </article>
 </BaseLayout>
+
+<script>
+  import { initArticleTracking, track } from "../lib/analytics";
+  const article = document.querySelector<HTMLElement>("[data-research-reader]");
+  if (article?.dataset.researchReader) {
+    initArticleTracking(article.dataset.researchReader, "research", article);
+    article.querySelectorAll<HTMLElement>("[data-research-related]").forEach((link) => {
+      link.addEventListener("click", () =>
+        track("related_article_click", { articleId: link.dataset.researchRelated }),
+      );
+    });
+  }
+</script>
 
 <script>
   // Preserve provenance in print, then restore the reader's disclosure state.

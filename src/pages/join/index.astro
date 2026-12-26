@@ -5,9 +5,9 @@ import { substackSubscribeUrl } from "../../data/social";
 import { sitePath } from "../../lib/paths";
 
 import { recentArticles } from "../../data/reader-catalogue";
+import { workforceBrief } from "../../data/editorial-discovery";
 const sampleArticles = recentArticles.filter((item) =>
   [
-    "the-last-human-workforce",
     "the-server-as-a-furnace",
     "factories-return-but-do-the-jobs",
   ].includes(item.slug),
@@ -68,11 +68,23 @@ const sampleArticles = recentArticles.filter((item) =>
 
         <article class="editorial-card" aria-labelledby="sample-brief-title">
           <p class="eyebrow">Sample reading brief</p>
-          <h3 id="sample-brief-title">AI, work and the infrastructure behind it.</h3>
+          <h3 id="sample-brief-title">{workforceBrief.headline}</h3>
           <p class="form-note">
             An illustrative reading selection from released articles, not a previously sent
             newsletter. No fixed email schedule is promised.
           </p>
+          {workforceBrief.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+          <p>
+            <a href={sitePath("/research/the-last-human-workforce/#source-2")}>
+              Source: Brynjolfsson, Li and Raymond (2025), Generative AI at Work
+            </a>
+          </p>
+          <p>
+            <a class="button button-secondary button-on-light" href={sitePath("/research/the-last-human-workforce/")}>
+              Read: The Last Human Workforce →
+            </a>
+          </p>
+          <p><strong>Related reading</strong></p>
           <ol class="sample-brief-list">
             {
               sampleArticles.map((item) => (
@@ -88,6 +100,13 @@ const sampleArticles = recentArticles.filter((item) =>
           <a href={sitePath("/collections/ai-work-and-infrastructure/")}
             >Explore the full collection →</a
           >
+          <p>
+            Subscribe to The Independent Observer for independent, evidence-based analysis of
+            technology, economics and institutional power.
+          </p>
+          <a class="text-link" href={substackSubscribeUrl} target="_blank" rel="noopener noreferrer">
+            Subscribe free to The Observer Brief on Substack ↗
+          </a>
         </article>
       </div>
     </div>

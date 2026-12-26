@@ -33,15 +33,26 @@ export const editorialThemes = [
   },
 ] as const;
 
+// A reader brief for an existing released article, not a new publication record.
+export const workforceBrief = {
+  headline: "AI Is Making Workers More Productive. But Who Gets Richer?",
+  paragraphs: [
+    "Your job may survive artificial intelligence. But the economic value of your skills could fundamentally change.",
+    "A 2025 study published in The Quarterly Journal of Economics examined 5,172 customer-support agents. AI assistance increased the average number of issues resolved per hour by 15%. Among less experienced and lower-skilled agents, the reported gain was approximately 30%.",
+    "But increased productivity does not automatically translate into higher wages. Who captures the economic gains: workers, employers, shareholders, or technology companies?",
+    "What happens when AI narrows the performance gap between inexperienced workers and seasoned professionals? The study concerns one customer-support setting; it does not establish how wages or the value of experience will change across the economy.",
+    "The Independent Observer examines the evidence behind the transformation of human labour, technological advancement and the distribution of economic power.",
+  ],
+} as const;
+
 // These are editorial entry points to the released records, not a publication registry.
 const featureNotes = [
   {
     slug: "the-last-human-workforce",
     theme: "AI & employment",
     cover: "tasks",
-    hook: "A job can keep its title while its daily tasks change. What should workers and employers measure?",
-    introduction:
-      "Start by listing what someone does in a shift: retrieve information, make a decision, check an answer, handle an exception. The task framework asks which activities move to software and which new ones people take on. A customer support study gives a concrete example of assistance in one workplace. It cannot tell us how many jobs will exist next year. The useful question for this article is what evidence would show whether a transition improved the work as well as the output.",
+    hook: workforceBrief.headline,
+    introduction: workforceBrief.paragraphs.join(" "),
     sources: [1, 2],
   },
   {

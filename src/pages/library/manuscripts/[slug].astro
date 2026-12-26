@@ -53,6 +53,7 @@ const related = relatedRecords(
   currentPath={manuscriptPath(entry)}
   noindex={!released}
   articleMetadata={{
+    schemaType: "ScholarlyArticle",
     title: entry.title,
     author: entry.author,
     publicationDate: entry.sourceDate,
@@ -124,7 +125,7 @@ const related = relatedRecords(
 
   document.querySelectorAll<HTMLElement>("[data-manuscript-reader]").forEach((reader) => {
     const id = reader.dataset.readerId ?? "manuscript";
-    initArticleTracking(id, "manuscript");
+    initArticleTracking(id, "manuscript", reader);
     recordLastArticle(id, reader.dataset.readerTitle ?? id, window.location.pathname);
   });
 </script>
