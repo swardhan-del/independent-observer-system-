@@ -4,6 +4,14 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { inspectPage } from "./page-audit.mjs";
 
+// Account exports use a separate private path; never mix them into the public CI artifact.
+if (process.argv.includes("--search-manifest")) {
+  const { runSearchReport } = await import("./search-performance.mjs");
+  await runSearchReport(process.argv.slice(2));
+  process.exit(0);
+}
+if (process.argv.length > 2) throw new Error("Unknown SEO report arguments");
+
 const dist = resolve(process.env.SEO_DIST_DIR || "dist");
 const origin = new URL(process.env.SEO_SITE_URL || "https://independentobserver.org");
 const plan = JSON.parse(readFileSync(new URL("./growth-plan.json", import.meta.url), "utf8"));

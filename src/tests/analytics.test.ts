@@ -2,6 +2,7 @@ import { describe, expect, it, vi, afterEach } from "vitest";
 import {
   track,
   initArticleTracking,
+  articleContext,
   sanitizeFunnelProperties,
   type FunnelEventName,
 } from "../lib/analytics";
@@ -82,6 +83,7 @@ describe("analytics adapter", () => {
       "related_article_click",
       "search_used",
       "save_article",
+      "article_join_click",
       "join_page_view",
       "email_signup_started",
       "email_signup_completed",
@@ -89,7 +91,7 @@ describe("analytics adapter", () => {
       "paid_checkout_started",
       "paid_membership_completed",
     ];
-    expect(documented).toHaveLength(14);
+    expect(documented).toHaveLength(15);
   });
 
   it("fires article_view once and scroll-threshold events at most once each", () => {
@@ -156,5 +158,28 @@ describe("analytics adapter", () => {
     top = -200;
     scroll?.();
     expect(events).toContain("[analytics:dev] article_complete");
+  });
+});
+
+describe("article conversion context", () => {
+  it("includes the released article identity and handles non-article pages", () => {
+    const research = { dataset: { researchReader: "the-last-human-workforce" } };
+    expect(articleContext({ querySelector: vi.fn().mockReturnValue(research) })).toEqual({
+      articleId: "the-last-human-workforce",
+      articleType: "research",
+    });
+    expect(articleContext({ querySelector: vi.fn().mockReturnValue(null) })).toEqual({});
+  });
+  it("uses public document IDs without reading title, text, URL parameters or reader history", () => {
+    const doc = {
+      dataset: { readerId: "who-deported-more", readerTitle: "unused" },
+      hasAttribute: () => true,
+    };
+    expect(
+      articleContext({ querySelector: vi.fn().mockReturnValueOnce(null).mockReturnValueOnce(doc) }),
+    ).toEqual({
+      articleId: "who-deported-more",
+      articleType: "document",
+    });
   });
 });

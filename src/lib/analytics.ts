@@ -37,6 +37,7 @@ export type FunnelEventName =
   | "related_article_click"
   | "search_used"
   | "save_article"
+  | "article_join_click"
   | "join_page_view"
   | "email_signup_started"
   | "email_signup_completed"
@@ -124,4 +125,20 @@ export function initArticleTracking(
     }
   };
   window.addEventListener("scroll", onScroll, { passive: true });
+}
+
+/** Public article identity only; also covers navigation outside the article element. */
+export function articleContext(root: Pick<Document, "querySelector">): FunnelEventProperties {
+  const research = root.querySelector<HTMLElement>("[data-research-reader]");
+  if (research?.dataset.researchReader) {
+    return { articleId: research.dataset.researchReader, articleType: "research" };
+  }
+  const reader = root.querySelector<HTMLElement>(
+    "[data-document-reader], [data-manuscript-reader]",
+  );
+  if (!reader?.dataset.readerId) return {};
+  return {
+    articleId: reader.dataset.readerId,
+    articleType: reader.hasAttribute("data-document-reader") ? "document" : "manuscript",
+  };
 }
