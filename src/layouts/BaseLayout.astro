@@ -326,15 +326,31 @@ const structuredData = JSON.stringify({
     <Footer />
     <AnchorOffset />
     <script>
-      import { track } from "../lib/analytics";
+      import { track, articleContext } from "../lib/analytics";
 
       document.addEventListener("click", (event) => {
-        const target = event.target as HTMLElement;
+        if (!(event.target instanceof Element)) return;
+        const target = event.target;
+        const context = articleContext(document);
+        const link = target.closest<HTMLAnchorElement>("a[href]");
+        if (link && context.articleId) {
+          const destination = new URL(link.href, window.location.href);
+          if (
+            destination.origin === window.location.origin &&
+            destination.pathname ===
+              new URL(import.meta.env.BASE_URL + "join/", window.location.origin).pathname
+          )
+            track("article_join_click", context);
+        }
         const startLink = target.closest<HTMLAnchorElement>('a[href^="/start/"]');
         if (startLink) track("start_here_click");
         const signupLink = target.closest<HTMLElement>("[data-email-signup-start]");
         if (signupLink) {
-          track("email_signup_started", { source: signupLink.dataset.emailSignupStart ?? "" });
+          // This legacy event means newsletter outbound intent, never a completed signup.
+          track("email_signup_started", {
+            ...context,
+            source: signupLink.dataset.emailSignupStart ?? "",
+          });
         }
       });
     </script>
